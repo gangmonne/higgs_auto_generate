@@ -1,0 +1,25 @@
+{
+  "_comment": "YOUR CURATED PROMPTS + ASSETS GO HERE. Each object in `items` is one prompt. Replace the EXAMPLE below with your real data. Do NOT delete the keys — just fill them in. Full field docs are in README.md.",
+  "_field_docs": {
+    "id": "Unique, stable id for this prompt (e.g. 'shot-001'). Used as the state key — never reuse or renumber once generation has started.",
+    "prompt": "The text prompt for this shot.",
+    "assets": "List of reference media. Each = {\"role\": <one of start_image|end_image|image_references|video_references|audio_references>, \"ref\": <Higgsfield media_id UUID or a prior generation job_id>}. Leave [] for pure text-to-video. NOTE: `ref` must be a Higgsfield media_id/job_id, not an https URL. To turn a URL/local file into a media_id, see README > 'Preparing assets'.",
+    "durations": "OPTIONAL override of config.defaults.durations for this item, e.g. [8] or [15] or [8,15].",
+    "repeats": "OPTIONAL override of config.defaults.repeats (how many times each duration is generated).",
+    "aspect_ratio": "OPTIONAL override of config.aspect_ratio for this item."
+  },
+
+  "items": [
+    {
+      "id": "EXAMPLE-001",
+      "_note": "EXAMPLE ONLY — delete this object and add your real prompts. This is disabled so the runner will skip it.",
+      "disabled": true,
+      "prompt": "A neon-lit rain-soaked Tokyo alley at night, slow cinematic dolly push-in, reflections shimmering on wet asphalt.",
+      "assets": [
+        { "role": "start_image", "ref": "PUT-A-HIGGSFIELD-MEDIA-ID-OR-JOB-ID-HERE" }
+      ],
+      "durations": [8, 15],
+      "repeats": 1
+    }
+  ]
+}

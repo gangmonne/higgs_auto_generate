@@ -1,0 +1,35 @@
+{
+  "_comment": "Global settings for the Higgsfield Seedance auto-queue. Edit these, then edit queue.json with your curated prompts+assets. See README.md.",
+
+  "model": "seedance_2_0",
+  "model_params": {
+    "mode": "fast",
+    "resolution": "720p",
+    "bitrate_mode": "standard",
+    "generate_audio": true,
+    "genre": "auto"
+  },
+
+  "aspect_ratio": "16:9",
+
+  "defaults": {
+    "_comment": "Applied to every queue item that does not override them. durations x repeats = the number of clips produced per prompt. Default = one 8s + one 15s per prompt = '2번씩'.",
+    "durations": [8, 15],
+    "repeats": 1,
+    "count_per_job": 1
+  },
+
+  "queue": {
+    "_comment": "max_in_flight is how many generations may be running at once. Higgsfield's unlimited/ultra queue is effectively serial (Generate re-enables only when the running job finishes), so keep this at 1 unless you confirm your plan allows more. The runner also backs off automatically if the API refuses a submit (queue full).",
+    "max_in_flight": 1,
+    "poll_interval_seconds": 300,
+    "max_tick_minutes": 50
+  },
+
+  "workspace_id": null,
+
+  "on_complete": {
+    "_comment": "When every clip is done: 'stop' disables the recurring trigger; 'idle' keeps the trigger running but each tick becomes a no-op; 'loop' re-runs the whole queue from scratch (infinite generation).",
+    "action": "stop"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "_comment": "Runtime progress, written by the runner each tick. Source of truth that makes the whole system resumable across sessions/reboots. Do not hand-edit while the trigger is active. To reset a run, replace with: {\"version\":1,\"initialized\":false,\"updated_at\":null,\"units\":{}}.",
+  "version": 1,
+  "initialized": false,
+  "updated_at": null,
+  "run_id": null,
+  "summary": {
+    "total_units": 0,
+    "pending": 0,
+    "in_flight": 0,
+    "completed": 0,
+    "failed": 0
+  },
+  "units": {}
+}
