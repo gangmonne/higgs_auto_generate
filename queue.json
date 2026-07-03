@@ -1,24 +1,21 @@
 {
-  "_comment": "YOUR CURATED PROMPTS + ASSETS GO HERE. Each object in `items` is one prompt. Replace the EXAMPLE below with your real data. Do NOT delete the keys — just fill them in. Full field docs are in README.md.",
+  "_comment": "YOUR CURATED PROMPTS GO HERE, one object per shot. Paste each prompt VERBATIM into `prompt`, keeping Higgsfield's @[name](id) mention format. Any mention whose id still needs resolving (folder images like 'Image 1') is fixed up by the ingest step (runner/INGEST.md) before the run. Full docs in README.md.",
   "_field_docs": {
-    "id": "Unique, stable id for this prompt (e.g. 'shot-001'). Used as the state key — never reuse or renumber once generation has started.",
-    "prompt": "The text prompt for this shot.",
-    "assets": "List of reference media. Each = {\"role\": <one of start_image|end_image|image_references|video_references|audio_references>, \"ref\": <Higgsfield media_id UUID or a prior generation job_id>}. Leave [] for pure text-to-video. NOTE: `ref` must be a Higgsfield media_id/job_id, not an https URL. To turn a URL/local file into a media_id, see README > 'Preparing assets'.",
-    "durations": "OPTIONAL override of config.defaults.durations for this item, e.g. [8] or [15] or [8,15].",
-    "repeats": "OPTIONAL override of config.defaults.repeats (how many times each duration is generated).",
-    "aspect_ratio": "OPTIONAL override of config.aspect_ratio for this item."
+    "id": "Unique, stable id (e.g. 's03-hector-plea'). State key — never renumber once a run has started.",
+    "prompt": "The full prompt, verbatim, including @[name](higgsfield_id) mentions. At submit time the runner converts every @[name](id) -> <<<id>>> (the Higgsfield inline-reference form) and sends it to Seedance. Timeline/Audio/Constraints text is kept as-is; Seedance 2.0 reads it all and generates native audio from the Audio/Dialogue block.",
+    "durations": "OPTIONAL override of config.defaults.durations, e.g. [15] for full-timeline shots, [8] for short beats, [8,15] for both.",
+    "repeats": "OPTIONAL override of config.defaults.repeats.",
+    "aspect_ratio": "OPTIONAL override of config.aspect_ratio.",
+    "disabled": "true = runner skips this item (use for not-yet-ingested drafts)."
   },
 
   "items": [
     {
-      "id": "EXAMPLE-001",
-      "_note": "EXAMPLE ONLY — delete this object and add your real prompts. This is disabled so the runner will skip it.",
+      "id": "EXAMPLE-hector-plea",
+      "_note": "EXAMPLE in your real format. `Helmet_Hector` is resolved to a REAL element id from your account. The two 'Image N' mentions are folder images that the ingest step must upload+resolve, so this item stays disabled until then. Delete this once your real collection is in.",
       "disabled": true,
-      "prompt": "A neon-lit rain-soaked Tokyo alley at night, slow cinematic dolly push-in, reflections shimmering on wet asphalt.",
-      "assets": [
-        { "role": "start_image", "ref": "PUT-A-HIGGSFIELD-MEDIA-ID-OR-JOB-ID-HERE" }
-      ],
-      "durations": [8, 15],
+      "prompt": "Situation: Hector(@[Helmet_Hector](258a2540-73e4-4b90-8d79-e8559ac5e4ee)) is conscious enough to beg. Achilles(@[Image 2](image_2)) is close, crouched beside him, listening without mercy.\n【Timeline — the plea begins】 The scene of : @[Image 1](image_1),\n0-5s — over-Hector(@[Helmet_Hector](258a2540-73e4-4b90-8d79-e8559ac5e4ee)) low angle: Achilles(@[Image 2](image_2)) looms from the side, crouched close, face half-shadowed by red dust, spear held steady.\n5-10s — insert shot: Hector(@[Helmet_Hector](258a2540-73e4-4b90-8d79-e8559ac5e4ee))'s fingers drag weakly through the dirt, leaving a shallow line beside his armor.\n10-15s — side close-up on Hector(@[Helmet_Hector](258a2540-73e4-4b90-8d79-e8559ac5e4ee))'s eyes, the crooked helmet pressing into the dust above his brow: \"I beg you... do not cast my body to the dogs...\"\n【Audio】\nSFX: shallow breath, dust scraping under Hector's hand, distant bronze clatter fading\nDialogue: Hector, weak: \"I beg you... do not cast my body to the dogs...\"\n【Constraints】\nNo melodramatic crying. Hector is physically broken. Achilles does not interrupt yet.",
+      "durations": [15],
       "repeats": 1
     }
   ]

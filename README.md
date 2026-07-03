@@ -67,53 +67,55 @@ By default, **each prompt produces 2 clips: one 8-second and one 15-second** (`d
 
 ## Setup
 
-### 1. Put in your prompts + assets — edit `queue.json`
+### 1. Put in your prompts — edit `queue.json`
 
-Delete the `EXAMPLE-001` object and add one object per prompt:
+Prompts use Higgsfield's native **`@[name](id)` mention format** — the exact text you copy out of the
+Higgsfield prompt box. Paste each prompt verbatim; the whole Timeline / Audio / Constraints block is
+kept as-is (Seedance 2.0 reads it all and generates native audio from the Audio/Dialogue lines).
 
 ```json
 {
   "items": [
     {
-      "id": "shot-001",
-      "prompt": "A neon-lit rain-soaked Tokyo alley, slow cinematic dolly push-in.",
-      "assets": [ { "role": "start_image", "ref": "5f0e...uuid" } ],
-      "durations": [8, 15],
+      "id": "s03-hector-plea",
+      "prompt": "Situation: Hector(@[Helmet_Hector](258a2540-...)) is conscious enough to beg. Achilles(@[Achilles_Armor](600de988-...)) crouches beside him...\n0-5s — ...\n【Audio】\nDialogue: Hector, weak: \"I beg you...\"",
+      "durations": [15],
       "repeats": 1
-    },
-    {
-      "id": "shot-002",
-      "prompt": "Golden-hour drone shot over misty pine mountains, gentle forward glide.",
-      "assets": []
     }
   ]
 }
 ```
+
+At submit time the runner converts every `@[name](id)` → `<<<id>>>` (Higgsfield's inline-reference
+form) so the referenced characters/scenes get injected — identical to pressing Generate in the UI.
 
 Fields (full docs also inline in `queue.json._field_docs`):
 
 | field | required | meaning |
 |---|---|---|
 | `id` | yes | Unique, **stable** id. It's the state key — never renumber once a run has started. |
-| `prompt` | yes | The text prompt. |
-| `assets` | yes (may be `[]`) | Reference media. Each `{ "role": ..., "ref": ... }`. `role` ∈ `start_image`, `end_image`, `image_references`, `video_references`, `audio_references`. `ref` is a Higgsfield **media_id** or a prior generation **job_id** — *not* an https URL. |
-| `durations` | no | Per-item override of the global durations, e.g. `[8]`, `[15]`, `[8,15]`. |
+| `prompt` | yes | Full prompt verbatim, including `@[name](higgsfield_id)` mentions. |
+| `durations` | no | Per-item override of global durations, e.g. `[15]` (full-timeline shots), `[8]`, `[8,15]`. |
 | `repeats` | no | Per-item override of how many times each duration is generated. |
 | `aspect_ratio` | no | Per-item override of the global aspect ratio. |
+| `image_medias` | no | Only for assets ingested via the plain-media path: `[{ "role": "image_references", "ref": <media_id> }]`. Most references ride inline in the prompt and need none. |
 | `disabled` | no | `true` = runner skips this item. |
 
-### 2. Preparing assets (turning an image/URL into a `ref`)
+### 2. Resolve references — the ingest step (`runner/INGEST.md`)
 
-Seedance references must be Higgsfield media ids, not raw URLs. Two easy ways to get one:
+Every `@[name](id)` mention must point at a real Higgsfield id. Two kinds:
 
-- **Already-generated image in your Higgsfield history** → use its generation `job_id` directly as `ref`
-  (this is what the example account already does — the nano-banana image jobs are reused as start frames).
-- **An https URL or a local file** → import/upload it once and use the returned `media_id`:
-  - URL: `media_import_url(url)` → returns a `media_id`.
-  - Local file: `media_upload(...)` → PUT the bytes → `media_confirm(...)` → `media_id`.
+- **Reusable elements** you already made (characters/environments/props like `Helmet_Hector`,
+  `Achilles_Armor`, `act2-troy-city`). These already have element ids — the mention is ready.
+- **Loose folder images** (e.g. `@[Image 1](image_1)`) — not in Higgsfield yet. The ingest step
+  uploads each folder file (`media_import_url` for URLs, `media_upload`→`media_confirm` for local
+  files), turns it into an id, and splices that id into the mention.
 
-  Ask Claude "import these asset URLs into Higgsfield and fill their media ids into queue.json" and it
-  will do the round-trip for you.
+The simplest path: give Claude your **prompt collection + the asset folder** and say
+*"ingest these into queue.json"*. Claude follows `runner/INGEST.md`: lists your existing elements,
+resolves every mention (by id, or by name when the pasted id is stale — e.g. `Hector_Helmet` ≈
+`Helmet_Hector`), uploads folder images, validates one clip really renders, then fills `queue.json`.
+A `assets/manifest.json` records every upload so re-ingests never re-upload.
 
 ### 3. Tune `config.json`
 
@@ -171,6 +173,8 @@ To stop early at any time: "Stop the auto-queue" (deletes the trigger). Your pro
 | `state/last_tick.log` | Append-only tick log. |
 | `state/trigger.json` | Stores the active trigger id (created on activation). |
 | `runner/RUNNER.md` | The exact playbook a dispatched session executes each tick. This *is* the program. |
+| `runner/INGEST.md` | One-time prep playbook: resolves prompt mentions + uploads folder assets → fills `queue.json`. |
+| `assets/manifest.json` | Records every uploaded asset (file/URL → media_id/element_id) so re-ingests are idempotent. |
 
 ## Notes & limits
 

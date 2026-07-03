@@ -41,7 +41,8 @@ For every item in `queue.items` where `item.disabled` is not `true`:
 - `repeats   = item.repeats   ?? config.defaults.repeats`
 - for each `d` in `durations`, for `r` in `1..repeats`:
   - key = `"{item.id}__d{d}__r{r}"`
-  - unit = `{ item_id, prompt, assets, aspect_ratio: item.aspect_ratio ?? config.aspect_ratio,
+  - unit = `{ item_id, prompt: item.prompt, image_medias: item.image_medias ?? [],
+             aspect_ratio: item.aspect_ratio ?? config.aspect_ratio,
              duration: d, rep: r, status: "pending", job_id: null, result_url: null,
              submitted_at: null, error: null }`
 
@@ -68,19 +69,27 @@ unit:
 - `free = max(0, config.queue.max_in_flight - in_flight)`
 - If `free == 0`, skip to Step 4 (queue is busy — nothing to do this poll).
 - Otherwise take the first `free` units with `status == "pending"` (stable order: queue order, then
-  duration, then rep) and submit each:
+  duration, then rep) and submit each.
+
+  First **normalize the prompt**: replace every Higgsfield mention `@[label](id)` with the inline
+  reference form `<<<id>>>` (regex: `@\[[^\]]*\]\(([^)]+)\)` → `<<<$1>>>`). Keep all other text
+  (Timeline / Audio / Constraints) exactly as-is — Seedance 2.0 reads the whole thing and generates
+  native audio from the Audio/Dialogue block. Then submit:
 
 ```
 generate_video(params = {
   model: config.model,
-  prompt: unit.prompt,
+  prompt: normalize(unit.prompt),                 // @[name](id) -> <<<id>>>
   duration: unit.duration,
   aspect_ratio: unit.aspect_ratio,
   count: config.defaults.count_per_job,           // usually 1
-  medias: unit.assets.map(a => ({ role: a.role, value: a.ref })),   // omit if assets == []
+  medias: (unit.image_medias ?? []).map(m => ({ role: m.role, value: m.ref })),  // omit if empty
   ...config.model_params                          // mode:"fast", resolution:"720p", generate_audio, ...
 })
 ```
+
+  (`unit.image_medias` is present only for assets ingested via the plain-media path; most references
+  ride inline through the prompt and need no `medias` entry. Omit `medias` entirely when empty.)
 
 For each submit:
 - On success → set `unit.job_id = <returned job id>`, `unit.status = "submitted"`,

@@ -1,0 +1,4 @@
+{
+  "_comment": "Maps each ingested asset (local file path or https URL) to the Higgsfield id it became, so re-running ingest never re-uploads. Filled by runner/INGEST.md. Example entry: \"assets/s03/scene.png\": { \"media_id\": \"...\", \"element_id\": \"...\" }",
+  "assets": {}
+}
